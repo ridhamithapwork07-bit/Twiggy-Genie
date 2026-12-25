@@ -17,7 +17,9 @@ const RAW_API_BASE =
   (import.meta.env.VITE_API_URL as string | undefined) ||
   "";
 
-export const API_BASE = RAW_API_BASE.trim().replace(/\/+$/, "");
+export const API_BASE = RAW_API_BASE.trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 
 if (import.meta.env.PROD && !API_BASE) {
   console.warn(
@@ -53,10 +55,26 @@ api.interceptors.request.use((config) => {
 
 export function extractErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
-    const detail = err.response?.data?.detail;
+    const status = err.response?.status;
+    const data = err.response?.data;
+    const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
+
     if (typeof detail === "string") return detail;
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0];
+      if (first && typeof first === "object" && "msg" in first) {
+        return String((first as { msg: string }).msg);
+      }
+    }
     if (detail && typeof detail === "object" && "message" in detail) {
       return String((detail as { message: string }).message);
+    }
+
+    if (import.meta.env.PROD && !API_BASE && (status === 404 || status === 405)) {
+      return "Backend API URL is not configured. Set VITE_API_BASE_URL in Netlify Site Settings -> Environment variables to your deployed FastAPI backend URL, then redeploy.";
+    }
+    if (typeof data === "string" && data.includes("<!doctype html")) {
+      return "API request hit the frontend host instead of FastAPI. Verify VITE_API_BASE_URL in Netlify.";
     }
     return err.message || "Request failed";
   }
