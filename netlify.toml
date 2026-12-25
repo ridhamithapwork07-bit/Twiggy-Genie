@@ -1,0 +1,11 @@
+# Netlify deployment configuration for Twiggy Genie (React + Vite frontend)
+# SPA fallback redirect lives in frontend/public/_redirects (copied to dist/_redirects)
+# to avoid duplicate redirect rules and support both Git and manual dist deploys.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
