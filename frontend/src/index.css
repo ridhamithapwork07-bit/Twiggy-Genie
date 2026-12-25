@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply bg-ivory text-charcoal font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-navy tracking-tight;
+  }
+
+  * {
+    @apply border-ivory-border;
+  }
+}
+
+@layer components {
+  .card-surface {
+    @apply bg-white border border-ivory-border rounded-2xl shadow-card;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-coral hover:bg-coral-hover active:scale-[0.98] text-white font-semibold rounded-xl px-5 py-2.5 transition-all duration-200 shadow-soft disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none;
+  }
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 bg-navy hover:bg-navy-hover active:scale-[0.98] text-white font-semibold rounded-xl px-5 py-2.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-white hover:bg-ivory-warm active:scale-[0.98] text-navy border border-ivory-border font-semibold rounded-xl px-4 py-2.5 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 text-charcoal/80 hover:text-navy hover:bg-ivory-warm rounded-xl px-3 py-2 transition-colors duration-150;
+  }
+  .input-field {
+    @apply w-full bg-white border border-ivory-border rounded-xl px-4 py-2.5 text-charcoal placeholder-muted focus:outline-none focus:ring-2 focus:ring-coral/25 focus:border-coral transition-all duration-150;
+  }
+  .pill-badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+}
+
+/* Lightweight tasteful animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroZoom {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes popFeedback {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-zoom {
+  animation: heroZoom 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-in {
+  animation: drawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pop {
+  animation: popFeedback 0.28s ease-out;
+}
+
+/* Hide scrollbars on horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #fff9f3;
+}
+::-webkit-scrollbar-thumb {
+  background: #dfd2c4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cbbba8;
+}
