@@ -58,8 +58,15 @@ class Settings:
     MCP_PUBLIC_URL: str = os.getenv("MCP_PUBLIC_URL", "http://127.0.0.1:8000/mcp")
 
 
-settings = Settings()
+def normalize_database_url(raw_url: str) -> str:
+    """Normalize Render/Heroku PostgreSQL URLs to explicitly use psycopg2."""
+    url = (raw_url or "").strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg2://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + url[len("postgresql://"):]
+    return url
 
-# Normalize postgres:// to postgresql:// for SQLAlchemy 2.0 compatibility (Render/Heroku)
-if settings.DATABASE_URL.startswith("postgres://"):
-    settings.DATABASE_URL = settings.DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+settings = Settings()
+settings.DATABASE_URL = normalize_database_url(settings.DATABASE_URL)

@@ -254,3 +254,37 @@ def test_prompt_injection_sanitization_and_chat_multi_turn(client):
     conv = client.get(f"/api/conversations/{conv_id}", headers=_headers(tok))
     assert conv.status_code == 200
     assert len(conv.json()["messages"]) == 2
+
+
+def test_database_url_normalization_uses_psycopg2():
+    from sqlalchemy import create_engine
+    from app.config import normalize_database_url
+
+    assert (
+        normalize_database_url("postgres://user:pass@host:5432/db")
+        == "postgresql+psycopg2://user:pass@host:5432/db"
+    )
+    assert (
+        normalize_database_url("postgresql://user:pass@host:5432/db?sslmode=require")
+        == "postgresql+psycopg2://user:pass@host:5432/db?sslmode=require"
+    )
+    assert (
+        normalize_database_url("postgresql+psycopg2://user:pass@host:5432/db")
+        == "postgresql+psycopg2://user:pass@host:5432/db"
+    )
+    assert (
+        normalize_database_url("  postgres://user:pass@host/db  ")
+        == "postgresql+psycopg2://user:pass@host/db"
+    )
+    assert normalize_database_url("sqlite:///./local.db") == "sqlite:///./local.db"
+
+    # Confirm SQLAlchemy resolves the normalized URL to psycopg2 (not psycopg v3)
+    norm = normalize_database_url("postgres://user:pass@localhost:5432/twiggy_genie")
+    try:
+        eng = create_engine(norm)
+        assert eng.dialect.name == "postgresql"
+        assert eng.dialect.driver == "psycopg2"
+        eng.dispose()
+    except ModuleNotFoundError as exc:
+        # Only fail if SQLAlchemy tried importing psycopg (v3) instead of psycopg2
+        assert "psycopg2" in str(exc), f"Unexpected driver requested: {exc}"

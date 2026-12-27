@@ -2,11 +2,11 @@ from typing import Generator
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
 
-from .config import settings
+from .config import normalize_database_url, settings
 
 
 def _build_engine():
-    url = settings.DATABASE_URL
+    url = normalize_database_url(settings.DATABASE_URL)
     if url.startswith("sqlite"):
         eng = create_engine(
             url,
