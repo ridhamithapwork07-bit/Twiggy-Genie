@@ -288,3 +288,43 @@ def test_database_url_normalization_uses_psycopg2():
     except ModuleNotFoundError as exc:
         # Only fail if SQLAlchemy tried importing psycopg (v3) instead of psycopg2
         assert "psycopg2" in str(exc), f"Unexpected driver requested: {exc}"
+
+
+def test_cors_allows_netlify_and_localhost_and_rejects_unknown_origin(client):
+    # Actual production Netlify frontend origin must pass preflight
+    for path in ("/api/auth/register", "/api/auth/login"):
+        ok = client.options(
+            path,
+            headers={
+                "Origin": "https://acciofood.netlify.app",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,authorization",
+            },
+        )
+        assert ok.status_code == 200, ok.text
+        assert ok.headers.get("access-control-allow-origin") == "https://acciofood.netlify.app"
+        assert ok.headers.get("access-control-allow-credentials") == "true"
+
+    # Existing localhost dev origin must remain allowed
+    local = client.options(
+        "/api/auth/register",
+        headers={
+            "Origin": "http://localhost:5173",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,authorization",
+        },
+    )
+    assert local.status_code == 200
+    assert local.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+    # Unknown origins must still be rejected
+    blocked = client.options(
+        "/api/auth/register",
+        headers={
+            "Origin": "https://untrusted-site.example.com",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type,authorization",
+        },
+    )
+    assert blocked.status_code == 400
+    assert blocked.headers.get("access-control-allow-origin") is None
