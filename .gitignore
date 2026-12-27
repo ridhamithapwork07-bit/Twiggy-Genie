@@ -1,5 +1,9 @@
 .env
+.env.*
+!.env.example
 frontend/.env
+frontend/.env.*
+!frontend/.env.example
 node_modules/
 frontend/dist/
 __pycache__/

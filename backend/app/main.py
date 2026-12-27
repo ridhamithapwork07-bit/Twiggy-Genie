@@ -63,6 +63,7 @@ app.include_router(orders.router)
 app.include_router(chat.router)
 
 
+@app.get("/health", tags=["Health"])
 @app.get("/api/health", tags=["Health"])
 def health():
     db = SessionLocal()
@@ -75,6 +76,7 @@ def health():
         "status": "ok",
         "service": "twiggy-genie",
         "version": settings.VERSION,
+        "database": "connected",
         "restaurants": rest_count,
         "dishes": dish_count,
         "mcp_endpoint": "/mcp",

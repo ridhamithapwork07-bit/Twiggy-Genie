@@ -156,5 +156,40 @@ Writes machine-readable JSON output to `backend/eval/eval_report.json`.
 
 ## Deployment
 
-- **Backend + MCP + PostgreSQL (Render)**: Push the repo and connect `render.yaml` as a Blueprint on Render. Set `GEMINI_API_KEY` and `CORS_ORIGINS` (your Vercel URL). The startup lifespan automatically creates tables and seeds the 120 restaurants & 3,000 dishes if the DB is empty.
-- **Frontend (Vercel)**: Import `frontend/` as the root directory in Vercel. Set environment variable `VITE_API_URL` to your deployed Render backend URL (no trailing slash). `vercel.json` handles SPA routing.
+### 1. Backend + MCP + PostgreSQL (Render)
+
+1. Push this repository to GitHub (never commit `.env`).
+2. In Render, go to **New → Blueprint** and select this repository (`render.yaml`).
+   - Uses `backend/Dockerfile` with repo root as Docker context so `data/extracted/twiggy_genie_v1` is bundled and auto-seeded on first boot.
+   - Provisions a managed PostgreSQL database (`DATABASE_URL`) and generates `JWT_SECRET_KEY`.
+   - Health check path: `/health` (also aliased at `/api/health`).
+3. Set optional/required environment variables on the Render web service:
+   - `CORS_ORIGINS`: your exact Netlify site URL (e.g. `https://your-site.netlify.app`, no trailing slash; comma-separate multiple origins).
+   - `GEMINI_API_KEY`: your Gemini API key (optional; without it, Genie uses its local deterministic MCP fallback).
+4. Start command (automatically used by Dockerfile):
+   ```sh
+   cd backend && uvicorn app.main:asgi_app --host 0.0.0.0 --port ${PORT:-8000}
+   ```
+5. Verify your deployed backend responds at `https://<your-backend>.onrender.com/health` with `"status": "ok"`, `"database": "connected"`, `"restaurants": 120`, `"dishes": 3000`.
+
+### 2. Frontend (Netlify)
+
+1. In Netlify, go to **Add new site → Import an existing project** and select this repository (`main` branch).
+2. Netlify reads `netlify.toml` automatically:
+   - **Base directory:** `frontend`
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+   - **Node version:** `20`
+   - SPA fallback redirect (`/* /index.html 200`) is provided by `frontend/public/_redirects` (copied into `dist/_redirects`).
+3. Add environment variable in **Site configuration → Environment variables**:
+   - **Key:** `VITE_API_BASE_URL`
+   - **Value:** `https://<your-render-backend-url>` *(no trailing slash, no `/api`)*
+   - *(Never put `GEMINI_API_KEY`, `JWT_SECRET_KEY`, or `DATABASE_URL` in Netlify.)*
+4. Click **Deploys → Trigger deploy → Clear cache and deploy site**.
+5. After Netlify assigns your site URL, copy it into `CORS_ORIGINS` on Render and redeploy/restart Render if needed.
+
+### Preserved Competition Endpoints & MCP Tools
+
+- `POST /api/eval/token`
+- Streamable HTTP MCP endpoint: `/mcp` (Bearer JWT required)
+- Exact 8 MCP tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
