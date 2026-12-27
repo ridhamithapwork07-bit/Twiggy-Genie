@@ -1,6 +1,7 @@
 services:
   - type: web
     name: twiggy-genie-backend
+    plan: free
     runtime: docker
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
